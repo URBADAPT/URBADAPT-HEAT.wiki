@@ -71,8 +71,8 @@ The analysis runs as a sequence of eight numbered Jupyter notebooks (`01_setup` 
 
 ## Authors
 
-- **Armande Aboudrar-Méda** — CMCC · Ca'Foscari University of Venice · EIEE
-- **Giacomo Falchetta** — CMCC · Ca'Foscari University of Venice · EIEE · IIASA  
+- **Armande Aboudrar-Méda** — CMCC · EIEE
+- **Giacomo Falchetta** — CMCC · EIEE, IIASA  
   Contact: giacomo.falchetta@cmcc.it
 
 ## License
