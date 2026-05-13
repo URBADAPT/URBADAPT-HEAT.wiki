@@ -2,7 +2,7 @@
 
 **URBADAPT-HEAT v1.0** is an open-source geospatial framework for city-level urban heat risk assessment and public–private adaptation cost-benefit analysis. It is the heat-specific implementation of the broader URBADAPT modular architecture for urban climate risk.
 
-> Manuscript: *URBADAPT-HEAT v1.0: a scalable geospatial framework for city-level public-private adaptation infrastructure cost-benefit analysis and its urban heat risk implementation* — Aboudrar-Méda & Falchetta, submitted to *Geoscientific Model Development*.
+> Manuscript: *URBADAPT-HEAT v1.0: a scalable geospatial framework for city-level public-private adaptation infrastructure cost-benefit analysis and its urban heat risk implementation* — Aboudrar-Méda & Falchetta (2026), in preparation.
 
 ---
 
