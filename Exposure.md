@@ -54,6 +54,8 @@ This approach preserves within-city spatial distribution while applying SSP-cons
 
 The **city analysis mask** — the intersection of the FUA boundary and cells with non-zero total population — is computed once and reused by all downstream components.
 
+Age-structured population grids are prepared and harmonised in **NB02**; the CLIMADA `Exposures` objects (baseline and future scenario/year) are assembled in **NB03**, which also attaches the projected SVI value to each exposure point and writes the year/scenario-specific `exposure_with_vulnerability` files consumed by NB04–NB08 (see [Vulnerability](Vulnerability)).
+
 ---
 
 ## Input summary

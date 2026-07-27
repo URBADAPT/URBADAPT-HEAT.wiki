@@ -1,17 +1,17 @@
 # Case Studies
 
-URBADAPT-HEAT v1.0 is applied to four European cities spanning a broad range of climatic, demographic, and morphological conditions. The same analytical code runs for all cities; only city-specific YAML configuration files and data manifests differ.
+URBADAPT-HEAT v1.0 ships configs and data manifests for **40+ European cities**. Four are demonstrated **end-to-end** — Rome, Athens, Lisbon, and Copenhagen — spanning a broad range of climatic, demographic, and morphological conditions. The same city-agnostic notebooks run for every city; only the city-specific YAML config, data manifest, and the `CITY` selector differ.
 
 ---
 
 ## City overview
 
-| City | Country | Climate type | Population (FUA) | Track-B |
+| City | Country | Climate type | Population (FUA) | Hazard track |
 |---|---|---|---|---|
-| Rome | Italy | Hot-summer Mediterranean (Csa) | ~4.3 M | No |
-| Athens | Greece | Hot-summer Mediterranean (Csa) | ~3.7 M | No |
-| Lisbon | Portugal | Warm-summer Mediterranean (Csb) | ~2.9 M | No |
-| Copenhagen | Denmark | Oceanic (Cfb) | ~1.3 M | **Yes** |
+| Rome | Italy | Hot-summer Mediterranean (Csa) | ~4.3 M | A (standard) |
+| Athens | Greece | Hot-summer Mediterranean (Csa) | ~3.7 M | A (standard) |
+| Lisbon | Portugal | Warm-summer Mediterranean (Csb) | ~2.9 M | A (standard) |
+| Copenhagen | Denmark | Oceanic (Cfb) | ~1.3 M | **B (extreme-event)** |
 
 This sample covers a **Mediterranean heat-exposed cluster** and a **northern-latitude cool-climate city** (Copenhagen), where heat mortality is lower in absolute terms but concentrated in rare extreme events.
 
@@ -72,15 +72,16 @@ This sample covers a **Mediterranean heat-exposed cluster** and a **northern-lat
 
 ## Reproducing the case study results
 
-Each city is run by opening the numbered notebooks in its city subdirectory and running them in order:
+Open the city-agnostic template notebooks and set the city with one line near the top of NB01:
 
 ```
-urban-heat/notebooks/city_agnostic/March2026/Rome/
-urban-heat/notebooks/city_agnostic/March2026/Athens/
-urban-heat/notebooks/city_agnostic/March2026/Lisbon/
-urban-heat/notebooks/city_agnostic/March2026/Copenhagen/
+urban-heat/notebooks/city_agnostic/March2026_agnostic/template/
 ```
 
-Alternatively, the driver notebook at `urban-heat/notebooks/00_run_city.ipynb` can orchestrate a full city run programmatically via `cityheat/run_city.py`.
+```python
+os.environ["CITY"] = "Rome"   # or Athens / Lisbon / Copenhagen
+```
 
-See [City Configuration](City-Configuration) for the full list of adjustable parameters.
+Then run `01` → `10` in order. Ready-made per-city copies with `CITY` pre-set are also provided alongside the template (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`, as `*_<City>.ipynb`). Results are written under `urban-heat/outputs_variants/<variant>/<city>/`.
+
+See [City Configuration](City-Configuration) for the full list of adjustable parameters and [Installation & Usage](Installation) for the run walkthrough.

@@ -2,18 +2,29 @@
 
 URBADAPT-HEAT addresses uncertainty through a combination of structural and parametric sensitivity analyses, targeting each major source of uncertainty in the modelling chain.
 
+## Implementation
+
+Uncertainty quantification runs in **NB09** (`09_uncertainty_0126_improved_fast.ipynb`), a thin wrapper around **`cityheat.nb09_improved_fast`**. Relative to the original March-2026 uncertainty workflow (`cityheat.nb09_improved`, kept untouched), the fast/improved variant adds:
+
+- **spatially explicit daily raster modifiers** for tree cooling and AC waste heat, instead of city-level scalars;
+- **event-level warning-day logic** for EWS (warnings evaluated day-by-day rather than aggregated);
+- **EWS CBA uncertainty outputs** alongside the impact-uncertainty outputs.
+
+All results are written to `outputs_variants/<variant>/<city>/tables/uncertainty_improved_fast/`, leaving the original NB09 outputs unchanged.
+
 ---
 
 ## Uncertainty dimensions
 
 ### 1. Impact function uncertainty
-Source: calibration of age-specific heat-mortality dose-response curves against published literature rather than raw mortality data.
+Source: the choice of age-specific heat-mortality dose-response family and its high-temperature extrapolation (see [Impact Functions](Impact-Functions)).
 
 | Sensitivity dimension | Values examined |
 |---|---|
-| Anchor-point level scaling | ±50% (uniform scaling of all age-group curves) |
-| Functional form | Polynomial (main) vs. convex power-law |
-| Reference temperature *T*_ref | Multiple lower threshold choices |
+| IF family | Masselot (main, city+age-specific) vs. Burke polynomial / power-law (sensitivity) |
+| High-temperature extrapolation | Constant tail vs. log-linear tail (Masselot) |
+| Anchor-point level scaling | ±50% (Burke family) |
+| Reference temperature *T*_ref | Multiple lower threshold choices (Burke family) |
 | Mortality displacement | Range of short-term displacement fractions (gross → net conversion) |
 
 ### 2. Climate uncertainty

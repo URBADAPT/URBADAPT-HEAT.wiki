@@ -46,7 +46,7 @@ The translation from vegetation to temperature change operates in two steps:
 A change in GVI is converted to a change in Land Surface Temperature using city-, month-, and LCZ-specific **linear regression coefficients** derived from paired satellite LST and GVI data across European cities. Positive (warming) coefficients are clipped to zero — the model is cooling-only.
 
 **Step 2: ΔLST → ΔT2M**  
-ΔLST is translated into a change in daily mean air temperature using a **city-specific quadratic emulator** ([Falchetta & Hammad 2025](https://doi.org/10.1038/s41467-025-58199-y)) approximating the local LST–T2M slope as a function of daily temperature and LCZ context.
+ΔLST is translated into a change in daily mean air temperature using a **quadratic emulator** ([Falchetta & Hammad 2025](https://doi.org/10.1038/s41467-025-58199-y)) that approximates the local LST–T2M slope as a function of the daily temperature state and LCZ context. The emulator bundle (pooled or city-specific "safe" holdout bundle) is set per city via `trees.veg_emulator_bundle`. The direct ΔGVI→ΔT2M coefficient table is retained only as a bridge diagnostic, not as the main pathway.
 
 ### Default policy: regional Q3 catch-up
 Each policy region whose mean GVI falls below the **75th percentile (Q3)** of the city-wide regional distribution receives a ΔGVI equal to its shortfall. The policy is restricted to built LCZ classes (1–10); natural, water, and agricultural pixels are excluded.
@@ -55,12 +55,15 @@ An **equity-weighted variant** reallocates ΔGVI toward the most SVI-vulnerable 
 
 ### Tree costs
 
-| Item | Config key | Value |
-|---|---|---|
-| CAPEX per tree | `capex_per_tree_eur` | €210 |
-| Annual O&M per tree | `om_per_tree_per_year_eur` | €27/year |
-| Maturity ramp | `ramp_years` | 12 years (zero benefit at installation, full at year 12) |
-| Policy horizon | `lifetime_years` | 25 years (CAPEX distributed linearly as gradual planting rollout) |
+CAPEX and O&M are **city-specific** (PLI purchasing-power-adjusted from a common D5.1 base):
+
+| Item | Config key | Rome | Athens | Lisbon | Copenhagen |
+|---|---|---|---|---|---|
+| CAPEX per tree | `capex_per_tree_eur` | €680 | €612 | €606 | €978 |
+| Annual O&M per tree | `om_per_tree_per_year_eur` | €63 | €57 | €56 | €91 |
+| CAPEX per +1 GVI point | `capex_per_index_pt_eur` | €10M | €10M | €10M | €10M |
+
+Common timing parameters: `ramp_years: 12` (zero benefit at installation, full at year 12; central case assumes pre-grown trees with a ~5-year head start), and `lifetime_years: 25` (CAPEX distributed linearly as a gradual planting rollout). The tree allocation geography is set by `veg_regions` (`regions` or `zones`).
 
 ---
 
@@ -120,4 +123,4 @@ The daily-mean warming is derived from nighttime ΔT via a configurable conversi
 Higher AC penetration reduces the residual mortality pool addressable by warnings. EWS efficacy is scaled downward as a function of population-weighted current-AC coverage on warning days.
 
 ### Vegetation–AC electricity co-benefit
-Vegetation cooling reduces peak ambient temperatures, lowering AC energy demand. Reported as an explicit interaction term in the combined-scenario CBA — not silently subtracted from either policy's standalone cost.
+Vegetation cooling reduces peak ambient temperatures, lowering AC energy demand ([Falchetta, De Cian & Lunghi 2026](https://doi.org/10.1016/j.eneco.2026.109311); config block `electricity_feedback`, default ~0.8% AC-electricity reduction per GVI point). This co-benefit is now integrated **directly into NB08's AC cost computation** — trees reduce `kwh_per_user` in the combined `AC + trees` scenario — and is reported as an explicit tree-owned interaction term, not silently subtracted from either policy's standalone cost (see [Cost-Benefit Analysis](Cost-Benefit-Analysis)).

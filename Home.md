@@ -10,8 +10,8 @@
 
 Given a European city, URBADAPT-HEAT:
 
-1. **Maps the heat hazard** at 100 m resolution using the UrbClim urban climate dataset, for a 2020 baseline and climate-change projections to 2050 across four CMIP6 scenarios.
-2. **Quantifies heat-attributable mortality** with age-stratified exposure (WorldPop / Wittgenstein Centre demographics) and epidemiologically calibrated impact functions.
+1. **Maps the heat hazard** at 100 m resolution using the UrbClim urban climate dataset, for a 2020 baseline and climate-change projections to 2050 across four CMIP6 scenarios. Two hazard tracks are supported — a standard daily-mean track and an extreme-event (heatwave) track for cool/maritime cities.
+2. **Quantifies heat-attributable mortality** with age-stratified exposure (WorldPop / Wittgenstein Centre demographics) and city- and age-specific epidemiological impact functions (Masselot et al. main family; Burke et al. as sensitivity).
 3. **Evaluates three adaptation pathways** — air conditioning (AC), urban street trees, and early warning systems (EWS) — through their physical mechanisms, not just as percentage-reduction labels.
 4. **Integrates a 25-year discounted cost-benefit analysis** including externalities (AC waste heat), co-benefits (vegetation → reduced AC electricity demand), and distributional outcomes across social vulnerability quintiles.
 5. **Identifies cost-effective adaptation portfolios** via Pareto-frontier budget optimisation.
@@ -26,9 +26,11 @@ Given a European city, URBADAPT-HEAT:
 | Temporal horizon | 2020 · 2030 · 2040 · 2050 |
 | Climate scenarios | CurPol, GS, SP, SSP5-8.5 (CMIP6 ensemble) |
 | Demographic scenarios | SSP1–5, SSP2-DM, SSP2-ZM (Wittgenstein Centre) |
-| Cities demonstrated | Rome · Athens · Lisbon · Copenhagen |
+| Cities configured | 40+ European FUAs (see `urban-heat/configs/`) |
+| Cities demonstrated end-to-end | Rome · Athens · Lisbon · Copenhagen |
+| Impact functions | Masselot et al. city- and age-specific (main); Burke et al. (sensitivity) |
 | Risk engine | [CLIMADA v6.1.0](https://github.com/CLIMADA-project/climada_python) |
-| Configuration | City-specific YAML files — same code runs everywhere |
+| Configuration | One city-specific YAML file — the same city-agnostic notebooks run everywhere |
 
 ---
 
@@ -47,7 +49,7 @@ jupyter-lab urban-heat/notebooks   # open the notebook pipeline
 
 Input data (UrbClim, WorldPop, Census, GVI) are synced from Google Drive via city-specific JSON manifests inside `urban-heat/data_manifests/`. The first pipeline notebook handles the sync automatically. Windows users can double-click `urban-heat/launch_windows.bat` for a one-click environment setup and launch.
 
-The analysis runs as a sequence of eight numbered Jupyter notebooks (`01_setup` → `08_CBA`), one per modelling stage, driven by a city-specific YAML config file. Notebooks are organised under `urban-heat/notebooks/city_agnostic/March2026/<CityName>/`. See the [Installation & Usage](Installation) page for complete setup instructions and a full pipeline walkthrough.
+The analysis runs as a sequence of **ten numbered Jupyter notebooks** (`01_setup` → `10_summary`), one per modelling stage. The notebooks are now **city-agnostic**: a single `template/` set is selected onto a city by setting one line — `os.environ["CITY"] = "<City>"` — near the top of NB01, and every downstream path resolves from that city's YAML config. The template lives at `urban-heat/notebooks/city_agnostic/March2026_agnostic/template/`, with per-city copies (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`) in the same folder for convenience. See the [Installation & Usage](Installation) page for complete setup instructions and a full pipeline walkthrough.
 
 ---
 

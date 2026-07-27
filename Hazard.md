@@ -65,13 +65,24 @@ The climate scenario is selected via `climate.t2m_clim_scen_default`; the GCM un
 
 ---
 
-## Track-B (northern/maritime cities)
+## Hazard tracks: A (standard) and B (extreme-event)
 
-For cities where daily-mean T2M provides limited signal for heat events (e.g. Copenhagen), an alternative **Track-B event-exceedance** representation can be activated:
+The framework supports two hazard representations, selected per city via the `extreme_hazard:` config block and read at runtime through `HAZARD_TRACK`:
 
-- Hazard events are defined as days **exceeding a local percentile threshold** of the historical temperature distribution.
-- This concentrates model sensitivity on the tail of the distribution while preserving the probabilistic risk chain.
-- Track-B also changes the EWS activation mode from a deaths-threshold to an event-mask trigger (see [Adaptation Pathways](Adaptation-Pathways)).
+- **Track A — standard daily-mean.** The default. Every day of the target year is one CLIMADA event on the daily-mean `T2M` field (described above). Used for Rome, Athens, Lisbon, and most configured cities.
+- **Track B — extreme-event (heatwave).** For cities where daily-mean T2M carries limited heat signal (e.g. Copenhagen). Hazard events are **heatwave days** exceeding a local percentile threshold of the historical distribution for a minimum run length.
+
+### Track-B event definition (Copenhagen defaults)
+
+| Parameter | Config key | Default | Options |
+|---|---|---|---|
+| Warning/event season | `event_track.season` | May 15 – Sep 30 | configurable |
+| Exceedance percentile | `threshold_percentile_default` | 95 | 95 / 93 / 92 / 90 |
+| Minimum duration | `min_duration_default` | 3 days | 3 / 2 |
+| Intensity method | `intensity_method` | `exceedance` | — |
+| Impact-function reference | `t_ref_mode_default` | `local_p90` | `local_p90` / `fixed_20c` |
+
+Track B concentrates model sensitivity on the tail of the distribution while preserving the probabilistic risk chain, uses a cold-city impact-function variant (`cold_city_if_variant: true`), and changes the EWS activation to an event-mask fallback when the deaths-based threshold cannot be calibrated (see [Adaptation Pathways](Adaptation-Pathways)). A city may run both tracks (`run_standard_track` / `run_extreme_track`); for Copenhagen the standard track is kept for comparability with policies disabled, and the extreme track is the policy-analysis track.
 
 ---
 

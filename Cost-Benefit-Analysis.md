@@ -1,6 +1,10 @@
 # Cost-Benefit Analysis
 
-The CBA module integrates all three adaptation modules on a common **25-year discounted horizon** (3% annual discount rate). Present-value costs and benefits are computed separately for each standalone policy and for explicit combined scenarios.
+The CBA module (**NB08**, `08_CBA_0126.ipynb`) integrates all three adaptation modules on a common **25-year discounted horizon** (3% annual discount rate). Present-value costs and benefits are computed separately for each standalone policy and for explicit combined scenarios.
+
+## Hazard track
+
+NB08 reads the active hazard track via `HAZARD_TRACK` (defaulting to Track B where the city config enables `extreme_hazard`). All CBA outputs are interpreted within the selected track. For **Track-A** cities (Rome, Athens, Lisbon) the standard daily-mean workflow drives the policy analysis. For **Track-B** cities (Copenhagen) the extreme-event workflow is the policy-analysis track, while the standard track is kept only for cross-city comparability with policies disabled.
 
 ---
 
@@ -25,9 +29,19 @@ Costs are year-specific and **incremental** (attributable to the policy above th
 | Trees | CAPEX (distributed linearly over 25 years) + annual maintenance (scaled by maturity profile) |
 | EWS | Per-capita per-warning-day operational cost (very low relative to other options) |
 
-The **AC waste-heat penalty** is subtracted from AC benefits as an incremental negative cost, with a marginal interaction correction factor λ_y applied in combined scenarios (reduced penalty when vegetation cooling co-operates).
+### Standalone vs. combined bookkeeping
 
-The **vegetation–AC electricity co-benefit** appears as an explicit cost reduction in combined scenarios.
+NB08 keeps standalone policy rows standalone and reports interactions explicitly, rather than silently folding co-benefits into either policy:
+
+| Row | Meaning |
+|---|---|
+| `AC (NET)` | Standalone AC policy: CAPEX + maintenance + electricity, **minus the standalone waste-heat penalty**, with no tree discount |
+| `AC (NET + trees)` | Explicit combined scenario: same AC policy but with lower operating cost because trees reduce `kwh_per_user`, and a reduced incremental waste-heat penalty |
+| `Trees (base O&M)` | Standalone tree policy on direct health benefits only |
+
+The **AC waste-heat penalty** is subtracted from AC benefits as an incremental negative cost (only the **incremental** penalty from policy-added users is charged). A marginal interaction correction factor **λ_y** scales that incremental penalty in the combined scenario — it corrects the policy margin only and does not re-solve background waste heat from existing AC users (for Copenhagen λ_y ≈ 0.996, so the omitted background term is negligible).
+
+The **vegetation → AC electricity co-benefit** ([Falchetta, De Cian & Lunghi 2026](https://doi.org/10.1016/j.eneco.2026.109311); config block `electricity_feedback`) is integrated directly into NB08's AC cost computation: trees lower AC electricity demand per user, reducing the AC operating cost in the combined `AC + trees` scenario. It is reported as a **tree-owned co-benefit** (on both current-AC users and all AC users in the combined scenario), not silently subtracted from either policy's standalone cost.
 
 ---
 

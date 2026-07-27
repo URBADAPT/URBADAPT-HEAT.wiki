@@ -94,14 +94,9 @@ A convenience batch script is provided for Windows users at `urban-heat/launch_w
 
 Input data are **not included in the repository** (too large for git). They are stored on Google Drive and synced via city-specific JSON manifests in `urban-heat/data_manifests/`.
 
-Available manifests:
-- `rome_gdrive.json`
-- `athens_gdrive.json`
-- `copenhagen_gdrive.json`
-- `lisbon_gdrive.json`
-- `genova_gdrive.json`
+Manifests are provided for **40+ European cities** (`amsterdam_gdrive.json`, `athens_gdrive.json`, `barcelona_gdrive.json`, … `warsaw_gdrive.json`, `zagreb_gdrive.json`), matching the config files in `urban-heat/configs/`. Rome, Athens, Lisbon, and Copenhagen are the four cities demonstrated end-to-end; the others are configured and data-linked. The manifest each notebook uses is resolved from the `drive_manifest:` key of the selected city's YAML.
 
-The framework uses `gdown` (≥5) to fetch files from Drive. The first notebook in the pipeline (`01_setup_*.ipynb`) performs the sync automatically when given a valid manifest path and Drive permissions.
+The framework uses `gdown` (≥5) to fetch files from Drive. The first notebook in the pipeline (`01_setup_0126.ipynb`) performs the sync automatically when given a valid manifest path and Drive permissions.
 
 In addition, the DRMKC Risk Data Hub vulnerability data requires a **personal JWT token** obtained manually:
 1. Register at https://drmkc.jrc.ec.europa.eu/risk-data-hub
@@ -117,7 +112,7 @@ UrbClim climate data are fetched from the PROVIDE/VITO API; the API endpoint and
 
 ## 7. Configure a city
 
-Each city is controlled by a YAML file in `urban-heat/configs/`. Copy an existing city config (e.g. `rome.yml`) and adjust the parameters for your target city. See [City Configuration](City-Configuration) for the full parameter reference.
+Each city is controlled by a YAML file in `urban-heat/configs/`. Over 40 European cities are already configured. To add a new one, copy an existing config (e.g. `rome.yml`) and adjust the parameters for your target city. See [City Configuration](City-Configuration) for the full parameter reference.
 
 ```bash
 cp urban-heat/configs/rome.yml urban-heat/configs/mycity.yml
@@ -128,44 +123,57 @@ cp urban-heat/configs/rome.yml urban-heat/configs/mycity.yml
 
 ## 8. Run the pipeline
 
-The pipeline consists of a numbered series of Jupyter notebooks in `urban-heat/notebooks/city_agnostic/March2026/<CityName>/`. Open them in order and run each from top to bottom, pointing to your city YAML at the top of each notebook.
+The pipeline is a numbered series of **city-agnostic** Jupyter notebooks in `urban-heat/notebooks/city_agnostic/March2026_agnostic/template/`. Open them in order and run each from top to bottom.
 
-| Notebook | Purpose |
+The notebooks are the same for every city — you select the city with **one line** near the top of NB01:
+
+```python
+import os
+os.environ["CITY"] = "Rome"   # rome / athens / lisbon / copenhagen / any configured city
+```
+
+Two further environment variables (already set at the top of NB01) control the output namespace and the impact-function family, and normally need no change:
+
+```python
+os.environ["URBAN_HEAT_OUTPUT_VARIANT"] = "masselot_main_agnostic"  # output folder namespace
+os.environ["IF_MAIN_FAMILY"]            = "masselot_tail"           # main impact-function family
+```
+
+Ready-made per-city copies with `CITY` pre-set are also provided (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`) as `*_<City>.ipynb`, if you prefer not to edit the template.
+
+| Template notebook | Purpose |
 |---|---|
-| `01_setup_0126_<City>.ipynb` | Load config, resolve paths, sync data from Drive |
-| `02_grids_0126_<City>.ipynb` | Build reference grid, reproject layers, create FUA mask |
-| `03_hazard_exposure_0126_<City>.ipynb` | Build daily T2M hazard fields; map age-stratified population exposure |
-| `04_impact_functions_sensitivity_<City>.ipynb` | Construct age-specific heat-mortality impact functions; calculate per-pixel baseline deaths |
-| `05_AC_0126_<City>.ipynb` | Downscale AC penetration; model policy scenarios; compute electricity demand and waste-heat feedback |
-| `06_EWS_0126_<City>.ipynb` | Model early warning system; compute warning days, avoided deaths, and costs |
-| `07_vegetation_0126_emulator2_<City>.ipynb` | Compute GVI → LST → T2M cooling via city emulator; allocate tree-planting policy; compute costs |
-| `08_CBA_0126_<City>.ipynb` | 25-year discounted CBA; budget-constrained portfolio optimisation; equity stratification |
+| `01_setup_0126.ipynb` | Select `CITY`, load config, resolve paths, sync data from Drive, audit inputs |
+| `02_grids_0126.ipynb` | Build daily-T2M hazard files, reference grid + FUA mask, age-stratified exposure, baseline SVI layer |
+| `03_hazard_exposure_0126.ipynb` | Build CLIMADA `Hazard` + `Exposures`; construct the projected (time-varying) SVI and `exposure_with_vulnerability` files |
+| `04_impact_functions_sensitivity.ipynb` | Promote the Masselot city+age-specific impact functions (main); write Burke curves as sensitivity |
+| `05_AC_0126.ipynb` | Downscale AC penetration; model policy scenarios; compute electricity demand and waste-heat feedback |
+| `06_EWS_0126.ipynb` | Model early warning system; compute warning days, avoided deaths, and costs |
+| `07_vegetation_0126_emulator2.ipynb` | Compute GVI → LST → T2M cooling via city emulator; allocate tree-planting policy; compute costs |
+| `08_CBA_0126.ipynb` | 25-year discounted CBA; budget-constrained portfolio optimisation; equity stratification |
 
-For uncertainty quantification and summary reporting (currently applied to Rome, Athens, Lisbon, Copenhagen):
+For uncertainty quantification and summary reporting (thin wrappers around `cityheat` modules):
 
-| Notebook | Purpose |
+| Template notebook | Purpose |
 |---|---|
-| `09_uncertainty_0126_<City>_improved_fast.ipynb` | Monte Carlo uncertainty propagation; PAWN global sensitivity indices |
-| `10_summary_0126_<City>.ipynb` | Aggregate results, reporting tables, and figures |
-
-A thin **driver notebook** at `urban-heat/notebooks/00_run_city.ipynb` can orchestrate the full pipeline for a named city in one go (calls `cityheat/run_city.py`).
+| `09_uncertainty_0126_improved_fast.ipynb` | Monte Carlo uncertainty propagation; PAWN global sensitivity indices (`cityheat.nb09_improved_fast`) |
+| `10_summary_0126.ipynb` | Aggregate results, reporting tables, and figures (`cityheat.nb10_summary`) |
 
 ---
 
 ## 9. Outputs
 
-All outputs are written to `urban-heat/outputs/<city>/` (excluded from git via `.gitignore`). Key outputs per notebook:
+All outputs are written to `urban-heat/outputs_variants/<variant>/<city>/` (excluded from git via `.gitignore`), where `<variant>` is `URBAN_HEAT_OUTPUT_VARIANT` (default `masselot_main_agnostic`). This keeps parallel variants isolated and leaves the legacy `outputs/` tree untouched. Typical subfolders are `tables/`, `figures/`, and interim `.npz`/HDF5 assets. Key outputs per stage:
 
 | Stage | Key output files |
 |---|---|
-| Hazard | `hazard_T2M_<scenario>_<year>.hdf5` (CLIMADA Hazard objects) |
-| Exposure | `exposure_<agegroup>_<year>.hdf5` (CLIMADA Exposures objects) |
-| Vulnerability | `svi_<year>.tif` (gridded SVI rasters) |
-| Impact functions | `impactfuncset_<year>_<scenario>.pkl` |
-| Baseline mortality | `baseline_deaths_<year>_<scenario>.csv` |
-| Adaptation modules | Per-policy avoided-deaths and cost CSVs |
-| CBA | `cba_results_<city>.xlsx`, Pareto frontier figures |
-| Uncertainty | Sensitivity index tables, Monte Carlo distributions |
+| Hazard | Daily-`T2M` NetCDF fields + CLIMADA `Hazard` HDF5 |
+| Exposure | Age-differentiated CLIMADA `Exposures` HDF5 (baseline + scenario/year) |
+| Vulnerability | `vulnerability_<slug>_<year>.npz`, `vulnerability_<slug>_<scenario>_<year>.npz`, `exposure_with_vulnerability` HDF5 |
+| Impact functions | Masselot main IF JSONs (canonical) + Burke sensitivity IF JSONs |
+| Adaptation modules | Per-policy avoided-deaths, coverage, electricity, waste-heat, and cost tables |
+| CBA | Cost-effectiveness tables, Pareto frontier and figure outputs |
+| Uncertainty | Monte Carlo distributions and PAWN sensitivity-index tables under `tables/uncertainty_improved_fast/` |
 
 Output manifests (JSON) record every configuration choice alongside each run for full reproducibility.
 
