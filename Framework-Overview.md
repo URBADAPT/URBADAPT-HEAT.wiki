@@ -1,5 +1,9 @@
 # Framework Overview
 
+<!-- wiki-only -->
+> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/framework-overview/)** — searchable and cross-linked. Edit this page here; the website follows.
+<!-- /wiki-only -->
+
 URBADAPT is a modular, city-agnostic geospatial framework for urban climate risk assessment and adaptation cost-benefit analysis at the **Functional Urban Area (FUA)** scale. URBADAPT-HEAT is its heat-specific implementation.
 
 ---

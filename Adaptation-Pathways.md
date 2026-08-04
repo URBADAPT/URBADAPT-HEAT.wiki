@@ -1,5 +1,9 @@
 # Adaptation Pathways
 
+<!-- wiki-only -->
+> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/adaptation-pathways/)** — searchable and cross-linked. Edit this page here; the website follows.
+<!-- /wiki-only -->
+
 URBADAPT-HEAT evaluates three distinct policy pathways and their interactions. All policies share a **common mortality baseline defined as the current-AC world** (observed AC penetration in place, no additional policy) rather than a hypothetical no-adaptation counterfactual.
 
 ---
