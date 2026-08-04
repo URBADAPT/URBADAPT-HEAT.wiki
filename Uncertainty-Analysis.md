@@ -1,9 +1,5 @@
 # Uncertainty Analysis
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/uncertainty-analysis/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 URBADAPT-HEAT addresses uncertainty through a combination of structural and parametric sensitivity analyses, targeting each major source of uncertainty in the modelling chain.
 
 ## Implementation

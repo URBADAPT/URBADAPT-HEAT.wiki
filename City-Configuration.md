@@ -1,9 +1,5 @@
 # City Configuration
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/city-configuration/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 URBADAPT-HEAT is designed to operate across any European city with a single city-specific **YAML configuration file** and a corresponding **data manifest**. The same analytical code runs everywhere — only the config changes.
 
 ---

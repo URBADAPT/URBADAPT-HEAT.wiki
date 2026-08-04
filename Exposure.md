@@ -1,9 +1,5 @@
 # Exposure Component
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/exposure/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 Exposure is represented as **age-stratified population counts** on the same reference grid as the hazard (~100 m, EPSG:3035).
 
 ---

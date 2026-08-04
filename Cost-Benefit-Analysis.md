@@ -1,9 +1,5 @@
 # Cost-Benefit Analysis
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/cost-benefit-analysis/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 The CBA module (**NB08**, `08_CBA_0126.ipynb`) integrates all three adaptation modules on a common **25-year discounted horizon** (3% annual discount rate). Present-value costs and benefits are computed separately for each standalone policy and for explicit combined scenarios.
 
 ## Hazard track

@@ -1,9 +1,5 @@
 # Case Studies
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/case-studies/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 URBADAPT-HEAT v1.0 ships configs and data manifests for **40+ European cities**. Four are demonstrated **end-to-end** — Rome, Athens, Lisbon, and Copenhagen — spanning a broad range of climatic, demographic, and morphological conditions. The same city-agnostic notebooks run for every city; only the city-specific YAML config, data manifest, and the `CITY` selector differ.
 
 ---

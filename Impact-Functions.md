@@ -1,9 +1,5 @@
 # Impact Functions
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/impact-functions/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 Age-specific heat-mortality impact functions translate **daily ambient temperature into a conditional probability of heat-attributable death** for each exposed age group. They are built in **NB04** (`04_impact_functions_sensitivity.ipynb`).
 
 The framework distinguishes a **main deterministic family**, promoted to the canonical downstream slot used by NB05–NB08, from **sensitivity families** written alongside it for generalisability checks. Which family is main is selected by the `IF_MAIN_FAMILY` environment variable (default `masselot_tail`).

@@ -1,9 +1,5 @@
 # Hazard Component
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/hazard/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 The heat hazard is represented as **daily mean 2 m air temperature (T2M)** fields on the UrbClim reference grid (~100 m, EPSG:3035).
 
 ---

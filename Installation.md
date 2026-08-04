@@ -1,9 +1,5 @@
 # Installation & Usage
 
-<!-- wiki-only -->
-> 🌐 Also published at **[urbadapt.github.io](https://urbadapt.github.io/heat/installation/)** — searchable and cross-linked. Edit this page here; the website follows.
-<!-- /wiki-only -->
-
 ## Requirements
 
 | Requirement | Version |
