@@ -75,8 +75,14 @@ EWS are modelled as a **public, city-level mortality-reduction policy** layered 
 
 | Mode | Trigger | Used for |
 |---|---|---|
-| **Standard (deaths-threshold)** | `threshold_method: epi_deaths_file`; threshold calibrated from CLIMADA baseline mortality; recalibrated every N years (`threshold_recalib_interval`, default 5) | Rome, Athens, Lisbon |
-| **Track-B (event-mask fallback)** | Primary: deaths-based threshold (same as standard); fallback to extreme event-day mask (`nonpositive_threshold_fallback: event_mask`) when baseline heat deaths are too low to calibrate a threshold | Copenhagen |
+| **Standard (deaths-threshold)** | `threshold_method: epi_deaths_file`; daily heat-death threshold calibrated in NB06 (see below); recalibrated every N years (`threshold_recalib_interval`, default 5) | All cities |
+| **Non-positive-threshold fallback** | Deaths-based threshold as above; if it is non-positive, warning days are the warning season intersected with the extreme event-day mask (`nonpositive_threshold_fallback: event_mask`) | Enabled only for Copenhagen |
+
+### Threshold calibration
+
+The warning threshold is a number of heat-attributable deaths per day. **NB06 calibrates it on the same series it counts warning days on**: the modelled 2020 daily heat deaths under current AC, within the warning season. Of the observed daily values, it takes the one whose activation count is closest to the target (`target_activation_days`: 23 days for Rome, Athens and Lisbon, 15 for Copenhagen), with ties going to the higher threshold. The result is written to `interim/ews_threshold_deaths_<slug>_nb06.json`.
+
+NB05 also writes a threshold, calibrated on its own AC-attenuated series. That series fills gaps in the AC coverage map differently from the current-AC reference, so where the map has holes inside the city its threshold activates on more days than the target (40 instead of 23 in Athens). NB06 therefore no longer reuses it. NB09 reads the `_nb06.json` threshold first, so its central run uses the same threshold and warning days as the deterministic workflow (see [Uncertainty Analysis](Uncertainty-Analysis)).
 
 ### Efficacy interpretation (city-specific)
 

@@ -66,7 +66,8 @@ The current notebooks are **city-agnostic**. All city-specific behaviour is exte
 |---|---|---|
 | `CITY` | `Rome` | Selects the city — resolves `configs/<city>.yml`. This is the **only** per-city line in the template notebooks. |
 | `URBAN_HEAT_OUTPUT_VARIANT` | `masselot_main_agnostic` | Names the output namespace, so parallel variants never overwrite each other. |
-| `IF_MAIN_FAMILY` | `masselot_tail` | Selects the deterministic impact-function family promoted to the canonical downstream slot (see [Impact Functions](Impact-Functions)). |
+| `IF_MAIN_FAMILY` | `masselot_tail_varcorr` | Selects the deterministic impact-function family promoted to the canonical downstream slot; the default carries the interannual variance correction (see [Impact Functions](Impact-Functions)). |
+| `T2M_ERA5_BIAS_CORRECT` | *(unset: on)* | `0` runs the hazard on the uncorrected UrbClim reference instead of reconciling it with ERA5-Land (see [Hazard](Hazard#reconciliation-with-the-era5-land-reference)); the city config key `climate.t2m_era5_bias_correct` does the same per city. |
 
 `cityheat.nbsetup.bootstrap(city)` locates the repo root (via the `URBAN_HEAT_ROOT` env var or upward traversal), loads and validates the config, and returns resolved input/output paths. Downstream notebooks resolve every file through a config-driven `P()` / `OUTP()` helper (`cityheat.paths`) so there are **no hard-coded local paths**.
 

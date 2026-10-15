@@ -12,6 +12,14 @@ Uncertainty quantification runs in **NB09** (`09_uncertainty_0126_improved_fast.
 
 All results are written to `outputs_variants/<variant>/<city>/tables/uncertainty_improved_fast/`, leaving the original NB09 outputs unchanged.
 
+### Design
+
+Structural and parametric uncertainty are propagated **jointly** with a Latin Hypercube sample (SciPy quasi-Monte Carlo sampler). The production analysis uses **N = 128** draws (`NB09_N`; an N = 64 design with the same seed is the sample-size check). On the standard daily-mean track the design declares 57 input coordinates: 55 shared across the modelling chain plus two EWS trigger coordinates (target activation days and threshold-recalibration interval). Some coordinates are conditional on other sampled choices, so not all 57 are active in every draw.
+
+### Central parity control
+
+Before the LHS starts, NB09 evaluates the central configuration once, outside the LHS and PAWN, and checks it against the deterministic NB01–NB08 outputs: annual reference deaths, AC, tree and EWS avoided deaths, the 25-year CBA totals, and — for deaths-triggered EWS — the warning threshold and the warning days in each year. Any mismatch stops the run and is reported in `central_parity_<slug>_improved_fast.csv`. The threshold is read from NB06's `ews_threshold_deaths_<slug>_nb06.json` (see [Adaptation Pathways](Adaptation-Pathways#threshold-calibration)).
+
 ---
 
 ## Uncertainty dimensions
@@ -21,8 +29,8 @@ Source: the choice of age-specific heat-mortality dose-response family and its h
 
 | Sensitivity dimension | Values examined |
 |---|---|
-| IF family | Masselot (main, city+age-specific) vs. Burke polynomial / power-law (sensitivity) |
-| High-temperature extrapolation | Constant tail vs. log-linear tail (Masselot) |
+| IF family | Masselot (main, city+age-specific) in the headline LHS; Burke polynomial / power-law in two separate IF-conditional LHS experiments of the same size |
+| High-temperature extrapolation | Constant tail vs. log-linear tail (Masselot), sampled in the headline LHS; both carry the main family's variance treatment, so with the default `masselot_tail_varcorr` the pair is `masselot_varcorr` / `masselot_tail_varcorr` |
 | Anchor-point level scaling | ±50% (Burke family) |
 | Reference temperature *T*_ref | Multiple lower threshold choices (Burke family) |
 | Mortality displacement | Range of short-term displacement fractions (gross → net conversion) |
@@ -36,7 +44,7 @@ Propagated through the **low, central, and high warming-delta bands** from the h
 Each band generates a distinct set of annual T2M fields and corresponding mortality outcomes.
 
 ### 3. Parametric uncertainty
-One-at-a-time sensitivity runs covering:
+Sampled jointly in the LHS, including:
 - AC efficacy ranges (ε_a conservative / central / optimistic)
 - Vegetation cooling coefficients
 - Tree maturity timelines
@@ -61,20 +69,20 @@ One-at-a-time sensitivity runs covering:
 
 ## Global sensitivity analysis (PAWN)
 
-A Monte Carlo sample is propagated through the full modelling chain and **PAWN sensitivity indices** are computed for key output variables:
+The same LHS draws are propagated to annual heat-attributable mortality, the daily heat-death distribution, the 25-year cost-effectiveness of AC, trees and EWS, and the projected vulnerability indicators. **PAWN** distribution-based sensitivity indices are computed for each parameter and outcome with ten conditioning intervals; NB09 exports the minimum, mean, median, maximum and coefficient of variation of the Kolmogorov–Smirnov statistic, and the summary figures use the median.
 
-| Output variable | Dominant sensitivity factors |
-|---|---|
-| Annual average impact (AAI, deaths/year) | Impact function reference temperature (*T*_ref) — dominant; then baseline hazard construction mode, vulnerability persistence *k*, GVI projection scale |
-| 25-year EWS avoided deaths | EWS efficacy, AC penetration, climate scenario |
-| 2050 SVI equity gap | Spatial smoothing φ₂₀₅₀, thermal retrofit rate |
+### Annual heat-attributable mortality (N = 128, pilot cities)
 
-### AAI Monte Carlo summary (illustrative central case)
-| Statistic | Value |
-|---|---|
-| Median | 0.33 deaths/year |
-| P5 | 0.01 deaths/year |
-| P95 | 1.92 deaths/year |
+Pooled across sampled target years, climate scenarios and model parameters:
+
+| City | Median | P5–P95 |
+|---|---|---|
+| Athens | 600 | 373–928 |
+| Rome | 474 | 300–795 |
+| Lisbon | 169 | 109–272 |
+| Copenhagen | 28.0 | 14.9–60.4 |
+
+These distributions do not include the statistical uncertainty of the Masselot coefficients (the 1000 coefficient-simulation draws distributed with the Zenodo archive), whose propagation is planned for a future version.
 
 ---
 

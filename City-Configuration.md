@@ -15,6 +15,7 @@ city_name: Rome
 wp_iso3: ITA
 wp_country: Italy
 base_dir: data/Rome
+urau_code: IT001C            # Masselot urban audit code; used by the ERA5-Land reference correction
 drive_manifest: data_manifests/rome_gdrive.json
 
 # ── Demographic scenario ─────────────────────────────────────
@@ -132,6 +133,7 @@ climate:
   t2m_baseline_mode_default: climatology_mean   # climatology_mean | pixelwise_doy_max |
                                                 # domain_peak_day | warmest_summer
   t2m_delta_pct_band_default: central  # low | central | high (GCM spread)
+  t2m_era5_bias_correct: true          # default; false keeps the uncorrected UrbClim reference
   t2m_var: tas
   years: [2020, 2030, 2040, 2050]
   urbclim_api:                         # historical UrbClim download (NB01)
@@ -198,6 +200,7 @@ Because the notebooks are city-agnostic, adding a city is mostly a config + data
    ```bash
    cp urban-heat/configs/rome.yml urban-heat/configs/mycity.yml
    ```
+   Set `urau_code:` to the city's Masselot urban audit code (`URAU_CODE` in the Zenodo `10288665` files): the ERA5-Land reference correction, on by default, needs it. A city with no Masselot code must set `climate.t2m_era5_bias_correct: false`. The variance-corrected impact functions are built automatically by NB04 the first time it runs.
 5. Point the template notebooks at your city by setting one line near the top of NB01:
    ```python
    os.environ["CITY"] = "MyCity"   # resolves configs/mycity.yml
@@ -207,7 +210,7 @@ Because the notebooks are city-agnostic, adding a city is mostly a config + data
 7. Execute notebooks `02` through `08` in order.
 8. Optionally run `09_uncertainty` and `10_summary` for uncertainty quantification and reporting.
 
-> **Note on Track B**: For maritime or northern-latitude climates where daily-mean T2M carries limited heat signal, add an `extreme_hazard:` block (see above) to activate the event-exceedance hazard representation and the event-mask EWS fallback. Copenhagen is the reference Track-B implementation. There is **no** top-level `track_b:` flag — the track is controlled by `extreme_hazard` and read at runtime via `HAZARD_TRACK`.
+> **Note on Track B** (Burke-main workflow only — the canonical Masselot-main workflow runs every city on Track A and switches `extreme_hazard` off at start-up): for maritime or northern-latitude climates where daily-mean T2M carries limited heat signal, add an `extreme_hazard:` block (see above) to activate the event-exceedance hazard representation and the event-mask EWS fallback. Copenhagen is the reference Track-B implementation. There is **no** top-level `track_b:` flag — the track is controlled by `extreme_hazard` and read at runtime via `HAZARD_TRACK`.
 
 ---
 

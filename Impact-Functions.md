@@ -2,7 +2,7 @@
 
 Age-specific heat-mortality impact functions translate **daily ambient temperature into a conditional probability of heat-attributable death** for each exposed age group. They are built in **NB04** (`04_impact_functions_sensitivity.ipynb`).
 
-The framework distinguishes a **main deterministic family**, promoted to the canonical downstream slot used by NB05–NB08, from **sensitivity families** written alongside it for generalisability checks. Which family is main is selected by the `IF_MAIN_FAMILY` environment variable (default `masselot_tail`).
+The framework distinguishes a **main deterministic family**, promoted to the canonical downstream slot used by NB05–NB08, from **sensitivity families** written alongside it for generalisability checks. Which family is main is selected by the `IF_MAIN_FAMILY` environment variable (default `masselot_tail_varcorr`: the log-linear-tail Masselot curves with the interannual variance correction).
 
 ---
 
@@ -18,16 +18,38 @@ For each city the reconstruction produces age-differentiated mean-damage-degree 
 | 15–64 | 2 |
 | 65+ | 3 |
 
-### High-temperature extrapolation
+### Masselot families
 
-The two Masselot variants differ only in how the response is extrapolated beyond the fitted temperature range — a material choice because future climate pushes daily temperatures past the observed support:
+The Masselot families differ in two independent choices: how the response is extrapolated beyond the fitted temperature range — a material choice because future climate pushes daily temperatures past the observed support — and whether the [interannual variance correction](#interannual-variance-correction) is applied.
 
-| `IF_MAIN_FAMILY` | Source file | Tail extrapolation |
-|---|---|---|
-| `masselot` | `masselot_if_curves_<slug>.json` | **Constant tail** — response held flat above the last fitted point |
-| `masselot_tail` *(default)* | `masselot_if_curves_<slug>_tail.json` | **Log-linear tail** — response continues to rise log-linearly above the last fitted point |
+| `IF_MAIN_FAMILY` | Source file | Tail extrapolation | Variance correction |
+|---|---|---|---|
+| `masselot` | `masselot_if_curves_<slug>.json` | Constant | – |
+| `masselot_tail` | `masselot_if_curves_<slug>_tail.json` | Log-linear | – |
+| `masselot_varcorr` | `masselot_if_curves_<slug>_varcorr.json` | Constant | ✓ |
+| `masselot_tail_varcorr` *(default)* | `masselot_if_curves_<slug>_tail_varcorr.json` | Log-linear | ✓ |
 
-NB04 promotes the configured family to the canonical downstream IF slot inside the active output variant, and records the true source and extrapolation assumption in the output metadata (`if_main_source: Masselot`, `masselot_extrapolation`).
+- **Constant tail** — response held flat above the city's historical maximum temperature.
+- **Log-linear tail** — response continues to rise log-linearly (non-negative) above it.
+
+NB04 promotes the configured family to the canonical downstream IF slot inside the active output variant and records the choice in `interim/if_family_manifest_<slug>.json` (`canonical_source_family`, `if_main_source: Masselot`, `masselot_extrapolation`). The other extrapolation, with the same variance treatment, is written alongside as the extrapolation sensitivity (`masselot_extrapolation_sensitivity_family`).
+
+### Interannual variance correction
+
+The default `climatology_mean` baseline (see [Hazard](Hazard)) assigns each calendar day the mean temperature across the historical years, so the model evaluates the response at the mean of the observed years. The quantity of interest is the burden of an average year — the mean of the responses to the individual years. The heat limb of the curve is convex, so the first is strictly smaller (Jensen's inequality), and the gap widens with interannual variance. In cool cities the climatological summer peak can fall below the minimum-mortality temperature even though individual years exceed it, and the burden collapses towards zero.
+
+Carrying every observed year through the hazard would remove the gap but multiply the hazard size and impact computation by the number of years. The correction is applied to the curve instead, where it is algebraically equivalent and free at run time:
+
+$$\widetilde{\mathrm{mdd}}_{a,c}(T) = \frac{1}{|\mathcal{E}_c|}\sum_{\epsilon \in \mathcal{E}_c} \mathrm{mdd}_{a,c}(T+\epsilon)$$
+
+where $\mathcal{E}_c$ is the pooled sample of **June–August** daily anomalies about the day-of-year mean in city *c* (UrbClim, 2008–2017). The corrected curve is a drop-in replacement on the same temperature grid, so the hazard, event frequencies and all downstream components are unchanged; the constant or log-linear tail of the source curve is preserved.
+
+- **One curve per city and age group.** CLIMADA attaches impact functions to exposure points, not to hazard events, so a month-varying curve cannot be expressed. Restricting the anomalies to June–August is also more accurate: pooling the whole year applies summer-sized excursions to mild days.
+- **Accuracy.** Against the exact per-year calculation, the corrected curve has a median error of 1.6 % (worst 9.5 %) across nine cities, against 2.0 % for twelve month-specific curves and 6.1 % for an annually pooled sample. Driven through the full workflow, it reproduces the exact multi-year mean baseline mortality to 0.17 %.
+- **Building the curves.** `scripts/build_variance_corrected_ifs.py --cities <slug>` writes the two `*_varcorr.json` files next to the originals, which are never modified. It needs the city's UrbClim daily T2M under `data/<City>/UrbClim/UrbClimT2Mmean/` (downloaded by NB01). **NB04 runs the script automatically** when a variance-corrected family is requested and its file is missing.
+- **Switching it off.** Set `IF_MAIN_FAMILY=masselot_tail` (or `masselot`) to run on the uncorrected curves.
+
+The variance correction is paired with the ERA5-Land reference correction applied to the hazard; the two are only jointly sufficient — see [Hazard](Hazard#both-hazard-curve-corrections-together) for the 40-city evaluation.
 
 ---
 
@@ -98,7 +120,7 @@ Configured via the `efficacy` / `efficacy_scenarios` blocks in the city YAML. Ce
 | Dimension | Values examined |
 |---|---|
 | Impact-function family | Masselot constant-tail · Masselot log-linear-tail · Burke polynomial · Burke power-law |
-| High-temperature extrapolation | Constant vs. log-linear tail |
+| High-temperature extrapolation | Constant vs. log-linear tail (same variance treatment as the main family) |
 | Reference temperature *T*_ref | Multiple thresholds (Burke family) |
 | Anchor-point level scaling | ±50% (Burke family) |
 | Mortality displacement | Range of short-term displacement fractions |

@@ -135,8 +135,8 @@ os.environ["CITY"] = "Rome"   # rome / athens / lisbon / copenhagen / any config
 Two further environment variables (already set at the top of NB01) control the output namespace and the impact-function family, and normally need no change:
 
 ```python
-os.environ["URBAN_HEAT_OUTPUT_VARIANT"] = "masselot_main_agnostic"  # output folder namespace
-os.environ["IF_MAIN_FAMILY"]            = "masselot_tail"           # main impact-function family
+os.environ.setdefault("URBAN_HEAT_OUTPUT_VARIANT", "masselot_main_agnostic")  # output folder namespace
+os.environ.setdefault("IF_MAIN_FAMILY", "masselot_tail_varcorr")             # main impact-function family
 ```
 
 Ready-made per-city copies with `CITY` pre-set are also provided (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`) as `*_<City>.ipynb`, if you prefer not to edit the template.
