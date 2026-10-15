@@ -57,9 +57,9 @@ Mortality benefits are stratified by:
 
 URBADAPT-HEAT identifies **Pareto-efficient adaptation portfolios** across the three policy options:
 
-1. Each policy is scaled linearly between 0 (none) and 1 (full implementation), so the benefit-maximising mix under a budget is solved exactly (`cityheat.portfolio`): policies are funded in order of present-value cost per avoided death until the budget runs out.
-2. The **Pareto frontier** in (avoided deaths, present-value cost) space is the path that mix traces as the budget rises: each policy enters in full, cheapest per avoided death first.
-3. **Incremental cost-effectiveness ratios (ICERs)** are reported for each segment of the frontier; under linear scaling each equals the cost per avoided death of the policy that segment adds.
+1. Linear combinations of the three policy scales are evaluated over a dense grid.
+2. The **Pareto frontier** is identified in (avoided deaths, present-value cost) space.
+3. **Incremental cost-effectiveness ratios (ICERs)** are reported for transitions along the frontier.
 4. Sensitivity of the optimal mix to budget level and discount rate is reported.
 
 ### Typical cost-effectiveness ranking
