@@ -6,7 +6,7 @@ URBADAPT-HEAT addresses uncertainty through a combination of structural and para
 
 Uncertainty quantification runs in **NB09** (`09_uncertainty_0126_improved_fast.ipynb`), a thin wrapper around **`cityheat.nb09_improved_fast`**. Relative to the original March-2026 uncertainty workflow (`cityheat.nb09_improved`, kept untouched), the fast/improved variant adds:
 
-- **spatially explicit daily raster modifiers** for tree cooling and AC waste heat, instead of city-level scalars;
+- **spatially explicit daily raster modifiers** for tree cooling, instead of city-level scalars (AC waste heat enters as a mortality penalty per member, see below);
 - **event-level warning-day logic** for EWS (warnings evaluated day-by-day rather than aggregated);
 - **EWS CBA uncertainty outputs** alongside the impact-uncertainty outputs.
 
@@ -49,6 +49,7 @@ Sampled jointly in the LHS, including:
 - Vegetation cooling coefficients
 - Tree maturity timelines
 - EWS efficacy
+- AC waste-heat temperature sensitivity *S* (`WH_SENS`, 0.01–0.035 K per W m⁻²) and household AC electricity on a day at full activity (`AC_KWH_FULL`, 10–20 kWh), which also sets the member's AC electricity cost
 - Discount rate assumptions
 
 ### 4. EWS cost uncertainty
@@ -61,9 +62,9 @@ Sampled jointly in the LHS, including:
 - Diverging social-inequality trajectories generate different distributional profiles of avoided deaths
 - Affects equity assessments and optimal targeting of spatially differentiated policies
 
-### 6. Spatial uncertainty (vegetation and AC waste heat)
+### 6. Vegetation cooling and AC waste heat
 - Vegetation cooling applied through **monthly cell-level cooling maps** scaled by policy intensity and maturity (preserves within-city spatial heterogeneity).
-- AC waste heat represented by a city-level intensity term spatially redistributed using the AC coverage pattern and added to each day's hazard field.
+- AC waste heat is not added to the hazard field. Each member computes an aggregate waste-heat mortality penalty, as the deterministic run does, from its own sensitivity *S*, full-activity electricity, COP case, AC users and daily city-mean temperatures, including the +1 °C marginal-response branches (see [Adaptation Pathways](Adaptation-Pathways#ac-waste-heat-externality)).
 
 ---
 
@@ -77,10 +78,10 @@ Pooled across sampled target years, climate scenarios and model parameters:
 
 | City | Median | P5–P95 |
 |---|---|---|
-| Athens | 600 | 373–928 |
-| Rome | 474 | 300–795 |
-| Lisbon | 169 | 109–272 |
-| Copenhagen | 28.0 | 14.9–60.4 |
+| Athens | 613 | 399–1,004 |
+| Rome | 488 | 303–836 |
+| Lisbon | 169 | 110–285 |
+| Copenhagen | 30.2 | 15.7–70.3 |
 
 These distributions do not include the statistical uncertainty of the Masselot coefficients (the 1000 coefficient-simulation draws distributed with the Zenodo archive), whose propagation is planned for a future version.
 

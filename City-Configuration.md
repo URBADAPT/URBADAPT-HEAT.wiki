@@ -34,30 +34,30 @@ ac:
   ssp: 2
   years: [2020, 2030, 2040, 2050]
   penetration_file: ACgridded/ac_penetration_NUTSregions.csv
-  kwh_file: ACgridded/ac_kwh_NUTSregions.csv
   nuts_id: ITI43                        # NUTS3 region identifier (penetration)
   tariff_eur_per_kwh: 0.17
   capex_per_user: 1498                  # installed cost, PLI-adjusted
   maint_rate: 0.04
   lifetime_years: 12
+  # AC electricity and waste heat: defaults in cityheat/ac_heat_energy.py, sources in
+  # docs/ac_heat_energy.md. Set any of them here to override it for this city only:
+  # heat_energy:
+  #   electricity: {kwh_per_household_day_onset: 2.5, kwh_per_household_day_full: 15.0,
+  #                 persons_per_household: 2.3}
+  #   waste_heat: {cop: 3.5, sensitivity_k_per_wm2: 0.02,
+  #                built_lcz_classes: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
   waste_heat:
     enabled: true
-    lut_case_default: central           # low / central / high
-    dailymean_from_night_default: 0.50
-    dailymean_from_night_range: [0.33, 0.67]
-    activation:                         # thermally-weighted activation of waste heat
-      method: kou_cdd_share
+    # method: flux                      # default: AC heat flux; lut = Salamanca et al. 2014 lookup
+    activation:                         # cooling-activity ramp on the city-mean daily T2M
       t_on_c: 18.0
       t_full_c: 25.0
-    lut:                                # Salamanca 2014: penetration → nighttime ΔT (°C)
-      0.00: {low: 0.00, central: 0.00,  high: 0.00}
-      0.35: {low: 0.25, central: 0.375, high: 0.50}
-      0.65: {low: 0.50, central: 0.750, high: 1.00}
-      1.00: {low: 1.00, central: 1.250, high: 1.50}
     cop_degradation:                    # Kou et al. 2026
       enabled: true
       sensitivity_per_C: {low: 0.04, central: 0.065, high: 0.09}
       cop_ref: 3.0
+    # lut_case_default, dailymean_from_night_* and lut (penetration → nighttime ΔT)
+    # are read only with method: lut
 
 # ── Trees / vegetation module ────────────────────────────────
 # CAPEX/O&M are city-specific (PLI-adjusted): Rome €680/€63, Athens €612/€57,

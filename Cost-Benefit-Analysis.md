@@ -25,7 +25,7 @@ Costs are year-specific and **incremental** (attributable to the policy above th
 
 | Policy | Cost components |
 |---|---|
-| AC | CAPEX + annual maintenance + electricity (dominant component) |
+| AC | CAPEX + annual maintenance + electricity (daily household rule, see [Adaptation Pathways](Adaptation-Pathways#ac-electricity-use)); CAPEX is the largest component in the pilot cities |
 | Trees | CAPEX (distributed linearly over 25 years) + annual maintenance (scaled by maturity profile) |
 | EWS | Per-capita per-warning-day operational cost (very low relative to other options) |
 
@@ -39,7 +39,7 @@ NB08 keeps standalone policy rows standalone and reports interactions explicitly
 | `AC (NET + trees)` | Explicit combined scenario: same AC policy but with lower operating cost because trees reduce `kwh_per_user`, and a reduced incremental waste-heat penalty |
 | `Trees (base O&M)` | Standalone tree policy on direct health benefits only |
 
-The **AC waste-heat penalty** is subtracted from AC benefits as an incremental negative cost (only the **incremental** penalty from policy-added users is charged). A marginal interaction correction factor **λ_y** scales that incremental penalty in the combined scenario — it corrects the policy margin only and does not re-solve background waste heat from existing AC users (for Copenhagen λ_y ≈ 0.996, so the omitted background term is negligible).
+The **AC waste-heat penalty** is subtracted from AC benefits as an incremental negative cost (only the **incremental** penalty from policy-added users is charged). A marginal interaction correction factor **λ_y** scales that incremental penalty in the combined scenario: it is the mean daily AC electricity weight *e*(*T*)/*e*<sub>full</sub> on the tree-cooled city-mean temperature divided by the same mean on the base temperature, computed at the anchor years and interpolated. It corrects the policy margin only and does not re-solve background waste heat from existing AC users (mean λ_y is 0.93 in Lisbon and 0.99–1.00 in the other pilot cities, so the omitted background term is small).
 
 The **vegetation → AC electricity co-benefit** ([Falchetta, De Cian & Lunghi 2026](https://doi.org/10.1016/j.eneco.2026.109311); config block `electricity_feedback`) is integrated directly into NB08's AC cost computation: trees lower AC electricity demand per user, reducing the AC operating cost in the combined `AC + trees` scenario. It is reported as a **tree-owned co-benefit** (on both current-AC users and all AC users in the combined scenario), not silently subtracted from either policy's standalone cost.
 
@@ -57,10 +57,12 @@ Mortality benefits are stratified by:
 
 URBADAPT-HEAT identifies **Pareto-efficient adaptation portfolios** across the three policy options:
 
-1. Linear combinations of the three policy scales are evaluated over a dense grid.
+1. Linear combinations of the three policy scales are evaluated on a grid: steps of 0.02 at the reference budget of €1.5 billion, and 0.04 across eight budgets from €0.5 to 2.0 billion.
 2. The **Pareto frontier** is identified in (avoided deaths, present-value cost) space.
 3. **Incremental cost-effectiveness ratios (ICERs)** are reported for transitions along the frontier.
 4. Sensitivity of the optimal mix to budget level and discount rate is reported.
+
+In the budget figure (`<slug>_budget_optimization.png`) the budget panels start at €0.75 billion (`cba.budget_axis_min_eur`), and the maximum-benefit, best-€-per-death and Pareto-frontier series use colours distinct from the trees/AC/EWS colours. Where two options have nearly the same cost per avoided death (in Rome, trees and AC differ by about 1 %), many splits between them come within 0.5 % of the maximum benefit, so the grid's split between those two is not a robust result.
 
 ### Typical cost-effectiveness ranking
 
@@ -68,9 +70,9 @@ URBADAPT-HEAT identifies **Pareto-efficient adaptation portfolios** across the t
 |---|---|---|
 | EWS | Most cost-effective | Very low operational cost; dominates at low budgets |
 | Trees | Intermediate | Higher CAPEX/death but co-benefits (equity, amenity, cooling) not fully captured in mortality-only metric |
-| AC | Highest absolute benefit | Most deaths avoided at scale; dominated by electricity costs |
+| AC | Large absolute benefit at full scale | About 140–590 avoided deaths over 25 years in the Mediterranean pilots; CAPEX is the largest cost component |
 
-All three policies lie on or near the Pareto-efficient frontier.
+EWS alone lies on the Pareto-efficient frontier; full-scale trees or AC alone lie below it, because adding EWS to either avoids many more deaths at little extra cost.
 
 ---
 

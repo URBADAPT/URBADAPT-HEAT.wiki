@@ -65,7 +65,7 @@ The reference correction is one of two corrections to the interface between the 
 | Reference only | 0.35 | 320 | 14/40 |
 | **Both corrections** *(default)* | **1.28** | **11** | **33/40** |
 
-Applied alone, the reference correction is worse than no correction, because in the uncorrected configuration the two biases partly cancel. Neither correction changes the projected warming increments or the temperature changes produced by the adaptation modules (AC waste heat, tree cooling).
+Applied alone, the reference correction is worse than no correction, because in the uncorrected configuration the two biases partly cancel. Neither correction changes the projected warming increments or the cooling produced by the tree module.
 
 ---
 

@@ -26,7 +26,12 @@ Both policies add the same total number of AC users citywide, so differences in 
 - Per-unit capital expenditure (CAPEX)
 - Annual maintenance (fixed share of CAPEX per user)
 - Electricity costs: city-level tariff × kWh per user × number of users
-- kWh per user downscaled from NUTS-level inputs using local summer heat exposure as dispersal weight
+- kWh per user follows the daily heat of each year through one rule applied identically in every city (see [AC electricity use](#ac-electricity-use))
+
+### AC electricity use
+On each day the cooling activity is set by the city-mean daily 2 m air temperature *T*: *a* = clip((*T* − 18 °C) / (25 °C − 18 °C), 0, 1). An AC household uses *e* = 2.5 + 12.5 *a* kWh on a day with *a* > 0 (2.5 kWh on the first cooling day, *e*<sub>full</sub> = 15 kWh at full activity) and nothing otherwise. Annual electricity per AC user is the sum of *e* over the year's days divided by 2.3 persons per household (EU-27 mean). Within the city, per-user consumption is dispersed across zones in proportion to each zone's annual-mean temperature relative to the city mean (ratio clipped to 0.25–4), then rescaled so that the mean over current AC users reproduces the city value.
+
+The rule replaced regional (NUTS) projections of kWh per AC user, which did not follow the cities' climates. In cooler cities the annual totals it implies match national statistics; in the hottest cities it gives more (about 1,470 kWh per AC household in Rome in 2020, against 230–490 kWh for Italy), so there it is an upper envelope for both the electricity cost and the waste heat it drives. Uncertainty runs sample *e*<sub>full</sub> over 10–20 kWh. Defaults live in `cityheat/ac_heat_energy.py` and are documented in `urban-heat/docs/ac_heat_energy.md`; a city overrides them under `ac.heat_energy` in its config.
 
 ---
 
@@ -119,11 +124,15 @@ The `interpretation` config key governs whether EWS efficacy is marginal (benefi
 Three interaction channels are explicitly represented:
 
 ### AC waste-heat externality
-Higher AC penetration increases outdoor heat rejection, raising ambient temperatures and generating a partial mortality penalty. This is quantified in two steps:
-1. **Nighttime ΔT**: empirical lookup table ([Salamanca et al. 2014](https://doi.org/10.1007/s00704-013-0973-5)) maps citywide AC penetration to nighttime ambient warming (config key: `waste_heat.lut`).
-2. **COP degradation**: temperature-dependent efficiency loss (Kou et al. 2026) increases electricity demand and thus waste heat as ambient temperature rises (config key: `waste_heat.cop_degradation`; sensitivity range: 4–9% per °C).
+AC units reject the electricity they use, times 1 + COP, outdoors as sensible heat (COP = 3.5 for the installed split-unit stock). On a day at full cooling activity the resulting heat flux, averaged over the city's built-up area *A* (Local Climate Zones 1–10 within the FUA), is
 
-The daily-mean warming is derived from nighttime ΔT via a configurable conversion factor (`dailymean_from_night_default: 0.50`). A thermally-weighted activation function (`kou_cdd_share`) scales the waste-heat effect by cooling-degree-day share so it is only active when cooling demand is positive. Only the **incremental** waste heat from policy-added users is charged to the AC policy in the CBA.
+*Q*<sub>full</sub> = *U* × *e*<sub>full</sub> × 1000 × (1 + COP) / (*h* × 24 × *A*)  [W m⁻²]
+
+where *U* is the number of AC users, *h* = 2.3 persons per household and *e*<sub>full</sub> = 15 kWh (see [AC electricity use](#ac-electricity-use)). The flux raises the city-wide daily-mean air temperature by *S* × *Q*<sub>full</sub>, with *S* = 0.02 K per W m⁻². A first-order correction for the efficiency loss of units running in warmer air (Kou et al. 2026; κ = 0.065 per °C, COP<sub>ref</sub> = 3, config block `ac.waste_heat.cop_degradation`) amplifies this warming by about 0.1 % in the pilot cities. On each day the warming scales with that day's AC electricity, Δ*T*<sub>d</sub> = Δ*T*<sub>full</sub> × *e*<sub>d</sub> / *e*<sub>full</sub>, and the annual waste-heat penalty is the warming times the marginal deaths per °C of each day, summed over the year. Weighting each day by its AC electricity places the penalty on the hot days when AC runs and heat deaths concentrate. Only the **incremental** penalty from policy-added users is charged to the AC policy in the CBA; waste heat from the existing AC stock stays in the current-AC baseline.
+
+**Choice of *S*.** City-scale modelling studies give a median of 0.017 K per W m⁻² of anthropogenic heat flux (interquartile range 0.008–0.029; [Li et al. 2026](https://arxiv.org/abs/2608.17782), preprint). Other anchors: the weekday–weekend contrast in Tokyo and Osaka, 0.007–0.009 ([Kikegawa et al. 2014](https://doi.org/10.1007/s00704-013-0996-8)); Paris, 0.005 per W m⁻² of peak flux ([Tréméac et al. 2012](https://doi.org/10.1016/j.apenergy.2012.02.015); [de Munck et al. 2013](https://doi.org/10.1002/joc.3415)); Berlin, about 0.01 ([Jin et al. 2020](https://doi.org/10.3390/ijerph17134645)); ten central-European cities, 0.006–0.007 ([Karlický et al. 2026](https://doi.org/10.1088/2752-5295/ae228c)); the continental US, about 0.01 ([Wang et al. 2023](https://doi.org/10.1088/1748-9326/ace7e0)). The central 0.02 sits at the upper end because European cities are compact; uncertainty runs sample 0.01–0.035, the upper bound corresponding to Phoenix under extreme heat ([Salamanca et al. 2014](https://doi.org/10.1002/2013JD021225)). The only study that carries AC waste heat through to mortality finds that it takes back about 7–8 % of the protective benefit of near-universal household AC in Kansai cities ([Chua et al. 2023](https://doi.org/10.1016/j.envint.2023.108310)); in the four pilot cities the modelled penalty is 1.2–3.0 % of the AC policy's gross benefit.
+
+**Where the values live.** All defaults are in `cityheat/ac_heat_energy.py` (`DEFAULTS`), with their sources in `urban-heat/docs/ac_heat_energy.md`; a city overrides any of them under `ac.heat_energy` in its config. The earlier lookup from AC penetration to nighttime warming (Salamanca et al. 2014, whose percentages are air-conditioned floor-area shares at Phoenix extreme-heat loads, about ten times the warming per W m⁻² that city-scale studies support) remains available for sensitivity runs with `ac.waste_heat.method: lut`.
 
 ### EWS–AC overlap
 Higher AC penetration reduces the residual mortality pool addressable by warnings. EWS efficacy is scaled downward as a function of population-weighted current-AC coverage on warning days.

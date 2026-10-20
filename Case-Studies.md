@@ -56,13 +56,13 @@ This sample covers a **Mediterranean heat-exposed cluster** and a **northern-lat
 | Policy | Key finding |
 |---|---|
 | **EWS** | Most cost-effective per avoided death; dominates at low budget levels due to negligible operational expenditure |
-| **AC** | Avoids the most deaths in gross terms at scale; dominated by electricity costs; income-targeted policy more equitable than uniform rollout |
+| **AC** | Large gross benefit at full scale; CAPEX is the largest cost component; income-targeted policy more equitable than uniform rollout |
 | **Trees** | Intermediate cost-effectiveness; equity-weighted variant avoids more deaths than uniform at identical investment; important co-benefits in cooling, biodiversity, urban amenity |
 
 ### Combined scenarios
 - The vegetation–AC electricity co-benefit (trees reduce AC energy demand) is an important interaction term in high-greening combined scenarios.
 - EWS benefits are slightly attenuated at high AC penetration due to the AC–EWS overlap correction.
-- All three policies lie on or near the cost-effectiveness Pareto frontier.
+- EWS alone lies on the cost-effectiveness Pareto frontier; full-scale trees or AC alone lie below it, because adding EWS to either avoids many more deaths at little extra cost.
 
 ### Equity
 - Income-targeted AC catch-up delivers disproportionately larger mortality benefits in high-SVI areas compared to uniform rollout, even at equal total user count.
