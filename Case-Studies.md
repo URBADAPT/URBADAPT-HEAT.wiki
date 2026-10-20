@@ -72,16 +72,12 @@ This sample covers a **Mediterranean heat-exposed cluster** and a **northern-lat
 
 ## Reproducing the case study results
 
-Open the city-agnostic template notebooks and set the city with one line near the top of NB01:
+Open the city-agnostic template notebooks in
 
 ```
 urban-heat/notebooks/city_agnostic/March2026_agnostic/template/
 ```
 
-```python
-os.environ["CITY"] = "Rome"   # or Athens / Lisbon / Copenhagen
-```
-
-Then run `01` → `10` in order. Ready-made per-city copies with `CITY` pre-set are also provided alongside the template (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`, as `*_<City>.ipynb`). Results are written under `urban-heat/outputs_variants/<variant>/<city>/`.
+and choose the city (Rome, Athens, Lisbon, Copenhagen or any configured city) as described in [Installation & Usage](Installation): set `CITY` in the environment before starting JupyterLab, or edit the city-selector line in each notebook. Then run `01` → `10` in order. Results are written under `urban-heat/outputs_variants/<variant>/<city>/`.
 
 See [City Configuration](City-Configuration) for the full list of adjustable parameters and [Installation & Usage](Installation) for the run walkthrough.

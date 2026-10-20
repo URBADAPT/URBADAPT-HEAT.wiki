@@ -125,11 +125,17 @@ cp urban-heat/configs/rome.yml urban-heat/configs/mycity.yml
 
 The pipeline is a numbered series of **city-agnostic** Jupyter notebooks in `urban-heat/notebooks/city_agnostic/March2026_agnostic/template/`. Open them in order and run each from top to bottom.
 
-The notebooks are the same for every city — you select the city with **one line** near the top of NB01:
+The notebooks are the same for every city. Each notebook runs in its own kernel, so the city has to reach every one of them. Either start JupyterLab with `CITY` set in the environment, which every notebook's city selector picks up:
+
+```bash
+CITY=athens jupyter-lab                      # bash
+$env:CITY = "athens"; jupyter-lab           # PowerShell
+```
+
+or edit the city-selector line near the top of each notebook:
 
 ```python
-import os
-os.environ["CITY"] = "Rome"   # rome / athens / lisbon / copenhagen / any configured city
+os.environ.setdefault("CITY", "Rome")   # any configured city
 ```
 
 Two further environment variables (already set at the top of NB01) control the output namespace and the impact-function family, and normally need no change:
@@ -139,7 +145,7 @@ os.environ.setdefault("URBAN_HEAT_OUTPUT_VARIANT", "masselot_main_agnostic")  # 
 os.environ.setdefault("IF_MAIN_FAMILY", "masselot_tail_varcorr")             # main impact-function family
 ```
 
-Ready-made per-city copies with `CITY` pre-set are also provided (`Rome/`, `Athens/`, `Lisbon/`, `Copenhagen/`) as `*_<City>.ipynb`, if you prefer not to edit the template.
+An interactive run writes under `urban-heat/outputs_variants/masselot_main_agnostic/<city>/`; the batch runner sets a different variant for production runs. NB01 first syncs the city's inputs from its Drive data manifest (`data_manifests/<slug>_gdrive.json`). NB09 runs 128 ensemble members by default, which takes hours; a smaller `NB09_N` gives a quick trial. NB10 summarises the complete NB09 campaign with the most members, the most recent among equals (or the one named by `NB09_CAMPAIGN_ID`).
 
 | Template notebook | Purpose |
 |---|---|
@@ -156,8 +162,8 @@ For uncertainty quantification and summary reporting (thin wrappers around `city
 
 | Template notebook | Purpose |
 |---|---|
-| `09_uncertainty_0126_improved_fast.ipynb` | Monte Carlo uncertainty propagation; PAWN global sensitivity indices (`cityheat.nb09_improved_fast`) |
-| `10_summary_0126.ipynb` | Aggregate results, reporting tables, and figures (`cityheat.nb10_summary`) |
+| `09_uncertainty_0126_improved_fast.ipynb` | Monte Carlo uncertainty propagation; PAWN global sensitivity indices (`cityheat.nb09_improved_fast_masselot_main`, built on `cityheat.nb09_improved_fast`) |
+| `10_summary_0126.ipynb` | Aggregate results, reporting tables, and figures (`cityheat.nb10_summary_masselot_main`, built on `cityheat.nb10_summary`) |
 
 ---
 
