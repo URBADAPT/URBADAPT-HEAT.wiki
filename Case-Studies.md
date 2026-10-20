@@ -57,16 +57,16 @@ This sample covers a **Mediterranean heat-exposed cluster** and a **northern-lat
 |---|---|
 | **EWS** | Most cost-effective per avoided death; dominates at low budget levels due to negligible operational expenditure |
 | **AC** | Large gross benefit at full scale; CAPEX is the largest cost component; income-targeted policy more equitable than uniform rollout |
-| **Trees** | Intermediate cost-effectiveness; equity-weighted variant avoids more deaths than uniform at identical investment; important co-benefits in cooling, biodiversity, urban amenity |
+| **Trees** | Intermediate cost-effectiveness; the SVI-weighted allocation moves avoided deaths in either direction at identical investment (see Equity below); co-benefits in cooling, biodiversity, urban amenity |
 
 ### Combined scenarios
-- The vegetation–AC electricity co-benefit (trees reduce AC energy demand) is an important interaction term in high-greening combined scenarios.
+- The vegetation–AC electricity co-benefit (trees reduce AC energy demand) is small next to the cost of the tree programme: in Rome it saves about €1.8 million of AC electricity against about €295 million of tree costs.
 - EWS benefits are slightly attenuated at high AC penetration due to the AC–EWS overlap correction.
 - EWS alone lies on the cost-effectiveness Pareto frontier; full-scale trees or AC alone lie below it, because adding EWS to either avoids many more deaths at little extra cost.
 
 ### Equity
 - Income-targeted AC catch-up delivers disproportionately larger mortality benefits in high-SVI areas compared to uniform rollout, even at equal total user count.
-- Equity-weighted GVI allocation (street trees) consistently avoids more deaths than the standard Q3 catch-up at identical investment.
+- The SVI-weighted GVI allocation (street trees) shifts the same total GVI uplift towards more vulnerable districts. Its effect on avoided deaths differs by city: about 16 % fewer than the standard Q3 catch-up in Rome and 8 % fewer in Lisbon, 4 % more in Athens, and more in Copenhagen, where tree benefits are very small.
 
 ---
 
