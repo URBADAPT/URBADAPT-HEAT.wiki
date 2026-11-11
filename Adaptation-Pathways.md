@@ -20,7 +20,7 @@ Both policies add the same total number of AC users citywide, so differences in 
 | Scenario | Description |
 |---|---|
 | **Income-targeted (catch-up)** | Coverage in zones of the lower half of income-ranked population is raised to a minimum prescribed threshold |
-| **Uniform** | Equal percentage-point uplift to every zone, calibrated to match total new users |
+| **Uniform** | Equal percentage-point uplift to every zone (capped at the coverage ceiling), calibrated to match total new users; per-user costs do not vary within a city, so both policies cost the same to within about 1 % |
 
 ### Costs (incremental only)
 - Per-unit capital expenditure (CAPEX)
